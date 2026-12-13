@@ -7,15 +7,11 @@ from ..serializers.public import CategoryPublicSerializer
 
 
 class CategoryPublicViewSet(viewsets.ReadOnlyModelViewSet):
-
     serializer_class = CategoryPublicSerializer
-
     permission_classes = [AllowAny]
-
     queryset = Category.objects.filter(is_active=True)
 
     def get_queryset(self):
-
         return (
             Category.objects
             .filter(is_active=True)

@@ -10,31 +10,28 @@ from rest_framework.response import Response
 from ..models.category import Category
 from ..serializers.admin import CategorySerializer
 from ..services.category_service import CategoryService
-
+from ..permissions import AdminAPIUUIDPermission
 
 class CategoryViewSet(viewsets.ModelViewSet):
 
-    serializer_class = CategorySerializer
-
     queryset = Category.objects.all()
-
-    permission_classes = [IsAdminUser]
+    serializer_class = CategorySerializer
+    permission_classes = [
+        IsAdminUser,
+        AdminAPIUUIDPermission,
+    ]
 
     def get_queryset(self):
-
         return Category.objects.select_related(
             "parent"
         ).all()
 
     def handle_service_error(self, error):
-
         if isinstance(error, DjangoValidationError):
-
             if hasattr(error, "message_dict"):
                 detail = error.message_dict
             else:
                 detail = error.messages
-
             raise serializers.ValidationError(detail)
 
         if isinstance(error, IntegrityError):
@@ -45,11 +42,8 @@ class CategoryViewSet(viewsets.ModelViewSet):
         raise error
 
     def create(self, request, *args, **kwargs):
-
         serializer = self.get_serializer(data=request.data)
-
         serializer.is_valid(raise_exception=True)
-
         try:
             category = CategoryService.create_category(
                 serializer.validated_data
@@ -63,11 +57,8 @@ class CategoryViewSet(viewsets.ModelViewSet):
         )
 
     def update(self, request, *args, **kwargs):
-
         partial = kwargs.pop("partial", False)
-
         category = self.get_object()
-
         serializer = self.get_serializer(
             category,
             data=request.data,
@@ -90,17 +81,13 @@ class CategoryViewSet(viewsets.ModelViewSet):
         )
 
     def destroy(self, request, *args, **kwargs):
-
         category = self.get_object()
-
         try:
             CategoryService.deactivate_category(category.pk)
         except (DjangoValidationError, IntegrityError) as error:
             self.handle_service_error(error)
 
-        return Response(
-            status=status.HTTP_204_NO_CONTENT
-        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(
         detail=True,
@@ -108,9 +95,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
         url_path="activate"
     )
     def activate(self, request, pk=None):
-
         category = self.get_object()
-
         try:
             category = CategoryService.activate_category(
                 category.pk

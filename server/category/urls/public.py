@@ -1,8 +1,6 @@
-
 from rest_framework.routers import DefaultRouter
 
 from ..views.public import CategoryPublicViewSet
-
 
 router = DefaultRouter()
 

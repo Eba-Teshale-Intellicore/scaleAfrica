@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 import os
+import uuid
 import dj_database_url
 
 from pathlib import Path
@@ -67,12 +68,15 @@ THIRD_PARTY_APPS = [
     "rest_framework",
     "corsheaders",
 ]
-LOCAL_APPS = []
+LOCAL_APPS = [
+    "category",
+]
 
-INSTALLED_APPS = [
+INSTALLED_APPS = (
     DJANGO_APPS
     + THIRD_PARTY_APPS
-]
+    + LOCAL_APPS
+)
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',
@@ -169,6 +173,9 @@ USE_I18N = True
 
 USE_TZ = True
 
+ADMIN_API_UUID = uuid.UUID(
+    os.environ["ADMIN_API_UUID"]
+)
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
