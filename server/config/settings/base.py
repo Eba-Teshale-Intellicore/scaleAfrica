@@ -206,7 +206,7 @@ cloudinary.config(
     secure=True,
 )
 
-# Cache Configurations 
+# Cache Configurations
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",

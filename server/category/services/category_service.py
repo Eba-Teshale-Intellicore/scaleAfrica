@@ -1,8 +1,6 @@
+from django.db import transaction
 
-from django.core.exceptions import ValidationError
-from django.db import IntegrityError, transaction
-
-from ..models import Category
+from ..models.category import Category
 
 
 class CategoryService:
@@ -22,24 +20,28 @@ class CategoryService:
 
         category = Category(**validated_data)
 
-        # Execute model-level validation.
-        category.full_clean()
+        if not category.slug:
+            category.slug = category.generate_unique_slug()
 
-        # Persist category in PostgreSQL.
+        category.full_clean()
         category.save()
 
         return category
 
     @staticmethod
     @transaction.atomic
-    def update_category(category, validated_data):
-        """
-        Update an existing category.
-        """
+    def update_category(category_id, validated_data):
+
+        category = Category.objects.select_for_update().get(
+            pk=category_id
+        )
 
         for field, value in validated_data.items():
             setattr(category, field, value)
 
+        if not category.slug:
+            category.slug = category.generate_unique_slug()
+
         category.full_clean()
         category.save()
 
@@ -47,17 +49,39 @@ class CategoryService:
 
     @staticmethod
     @transaction.atomic
-    def deactivate_category(category):
+    def set_category_active(category_id, is_active):
+
+        category = Category.objects.select_for_update().get(
+            pk=category_id
+        )
+
+        category.is_active = is_active
+
+        category.full_clean()
+        category.save(
+            update_fields=["is_active", "updated_at"]
+        )
+
+        return category
+
+    @staticmethod
+    @transaction.atomic
+    def deactivate_category(category_id):
         """
         Deactivate a category without deleting it.
         """
+        return CategoryService.set_category_active(
+            category_id,
+            False
+        )
 
-        if not category.is_active:
-            raise ValidationError(
-                "Category is already inactive."
-            )
-
-        category.is_active = False
-        category.save(update_fields=["is_active", "updated_at"])
-
-        return category
+    @staticmethod
+    @transaction.atomic
+    def activate_category(category_id):
+        """
+        activate a category.
+        """
+        return CategoryService.set_category_active(
+            category_id,
+            True
+        )

@@ -1,19 +1,16 @@
 from rest_framework.routers import DefaultRouter
 
-from .views.category_views import CategoryViewSet
-
+from ..views.admin import CategoryViewSet
 
 router = DefaultRouter()
 
 router.register(
     "categories",
     CategoryViewSet,
-    basename="category"
+    basename="admin-category"
 )
 
 urlpatterns = router.urls
-
-
 
 # Your endpoints will be:
 # HTTP	Endpoint	Operation
