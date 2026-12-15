@@ -4,7 +4,7 @@ from django.db import IntegrityError
 
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAdminUser
+from rest_framework.permissions import IsAdminUser, AllowAny
 from rest_framework.response import Response
 
 from ..models.category import Category
@@ -16,10 +16,11 @@ class CategoryViewSet(viewsets.ModelViewSet):
 
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
-    permission_classes = [
-        IsAdminUser,
-        AdminAPIUUIDPermission,
-    ]
+    # permission_classes = [
+    #     IsAdminUser,
+    #     AdminAPIUUIDPermission,
+    # ]
+    permission_class = [AllowAny]
 
     def get_queryset(self):
         return Category.objects.select_related(
