@@ -4,7 +4,27 @@
 __pycache__/
 *.py[cod]
 db.sqlite3
+# Environment variables
+.env
+.env.*
+!.env.example
 
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+# Virtual environments
+.venv/
+venv/
+
+# Django
+staticfiles/
+media/
+
+# IDE
+.vscode/
+.idea/
 # Created by https://www.toptal.com/developers/gitignore/api/django,nextjs,react,reactnative
 # Edit at https://www.toptal.com/developers/gitignore?templates=django,nextjs,react,reactnative
 

@@ -11,17 +11,20 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 import os
 import uuid
-import dj_database_url
 
 from pathlib import Path
+
+import dj_database_url
+import cloudinary
+
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
-import cloudinary
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 ENV_FILE = os.getenv("ENV_FILE", ".env")
+
 load_dotenv(BASE_DIR / ENV_FILE, override=False)
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -33,11 +36,16 @@ def get_env_list(name, default=""):
     ]
 def get_bool(name, default=False):
     value = os.getenv(name)
-
     if value is None:
         return default
-
-    return value.lower() in ("true", "1", "yes", "on")
+    value = value.strip().lower()
+    if value in ("true", "1", "yes", "on"):
+        return True
+    if value in ("false", "0", "no", "off"):
+        return False
+    raise ImproperlyConfigured(
+        f"{name} must be a valid boolean."
+    )
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv("SECRET_KEY")
@@ -80,14 +88,14 @@ INSTALLED_APPS = (
     + LOCAL_APPS
 )
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -109,16 +117,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
+ASGI_APPLICATION = "config.asgi.application"
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
@@ -139,6 +141,7 @@ DATABASES = {
 # Neon uses PgBouncer transaction pooling.
 DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
+DATABASES["default"].setdefault("OPTIONS", {})
 DATABASES["default"]["OPTIONS"].update({
     "connect_timeout": 10,
     "application_name": "my_django_backend",
@@ -146,7 +149,6 @@ DATABASES["default"]["OPTIONS"].update({
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
-
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -168,13 +170,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_TZ = True
-
 ADMIN_API_UUID = uuid.UUID(
     os.environ["ADMIN_API_UUID"]
 )
@@ -210,10 +208,23 @@ STORAGES = {
 EMAIL_BACKEND = (
     "django.core.mail.backends.console.EmailBackend"
 )
+# EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+# EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+#
+# EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+# EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+#
+# EMAIL_USE_TLS = get_bool("EMAIL_USE_TLS", True)
+# EMAIL_USE_SSL = get_bool("EMAIL_USE_SSL", False)
+#
+# DEFAULT_FROM_EMAIL = os.getenv(
+#     "DEFAULT_FROM_EMAIL",
+#     "noreply@example.com",
+# )
 
-# =========================================================
-# FRONTEND CONFIGURATION
-# =========================================================
+
+
+# Frontend Configurations
 FRONTEND_URL = os.getenv(
     "FRONTEND_URL",
     "http://localhost:3000",
@@ -223,31 +234,38 @@ CORS_ALLOWED_ORIGINS = get_env_list(
     "CORS_ALLOWED_ORIGINS",
     FRONTEND_URL,
 )
+CSRF_TRUSTED_ORIGINS = get_env_list(
+    "CSRF_TRUSTED_ORIGINS",
+)
 
 # cloudinary Configurations
-CLOUDINARY = {
-    "cloud_name": os.environ.get("CLOUDINARY_CLOUD_NAME"),
-    "api_key": os.environ.get("CLOUDINARY_API_KEY"),
-    "api_secret": os.environ.get("CLOUDINARY_API_SECRET"),
-    "secure": True,
-}
+CLOUDINARY_CLOUD_NAME = os.getenv("CLOUDINARY_CLOUD_NAME")
+CLOUDINARY_API_KEY = os.getenv("CLOUDINARY_API_KEY")
+CLOUDINARY_API_SECRET = os.getenv("CLOUDINARY_API_SECRET")
 
 if not all([
-    CLOUDINARY["cloud_name"],
-    CLOUDINARY["api_key"],
-    CLOUDINARY["api_secret"],
+    CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET,
 ]):
     raise ImproperlyConfigured(
         "Cloudinary credentials are required."
     )
 
+CLOUDINARY = {
+    "cloud_name": CLOUDINARY_CLOUD_NAME,
+    "api_key": CLOUDINARY_API_KEY,
+    "api_secret": CLOUDINARY_API_SECRET,
+    "secure": True,
+}
+
 cloudinary.config(**CLOUDINARY)
 
 # Django Cloudinary Storage Configuration
 CLOUDINARY_STORAGE = {
-    "CLOUD_NAME": CLOUDINARY["cloud_name"],
-    "API_KEY": CLOUDINARY["api_key"],
-    "API_SECRET": CLOUDINARY["api_secret"],
+    "CLOUD_NAME": CLOUDINARY_CLOUD_NAME,
+    "API_KEY": CLOUDINARY_API_KEY,
+    "API_SECRET": CLOUDINARY_API_SECRET,
 }
 #
 # # Cache Configurations

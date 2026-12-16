@@ -26,7 +26,6 @@ urlpatterns = [
         "api/v1/",
         include("category.urls.public")
     ),
-
     # path(
     #     "api/v1/<uuid:admin_uuid>/admin/",
     #     include("category.urls.admin")
@@ -35,5 +34,4 @@ urlpatterns = [
         "api/v1/admin/",
         include("category.urls.admin")
     ),
-
 ]
