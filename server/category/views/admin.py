@@ -1,9 +1,13 @@
-
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.parsers import (
+    MultiPartParser,
+    FormParser,
+    JSONParser,
+)
 from rest_framework.permissions import IsAdminUser, AllowAny
 from rest_framework.response import Response
 
@@ -12,20 +16,22 @@ from ..serializers.admin import CategorySerializer
 from ..services.category_service import CategoryService
 from ..permissions import AdminAPIUUIDPermission
 
+
 class CategoryViewSet(viewsets.ModelViewSet):
 
-    queryset = Category.objects.all()
     serializer_class = CategorySerializer
-    # permission_classes = [
-    #     IsAdminUser,
-    #     AdminAPIUUIDPermission,
-    # ]
-    permission_class = [AllowAny]
+
+    parser_classes = [ MultiPartParser,FormParser,JSONParser,]
+
+    # permission_classes = [ IsAdminUser,AdminAPIUUIDPermission,]
+    permission_classes = [AllowAny]
 
     def get_queryset(self):
-        return Category.objects.select_related(
-            "parent"
-        ).all()
+        return (
+            Category.objects
+            .select_related("parent")
+            .all()
+        )
 
     def handle_service_error(self, error):
         if isinstance(error, DjangoValidationError):
@@ -39,16 +45,15 @@ class CategoryViewSet(viewsets.ModelViewSet):
             raise serializers.ValidationError(
                 "The category conflicts with existing database data."
             )
-
         raise error
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+
         try:
-            category = CategoryService.create_category(
-                serializer.validated_data
-            )
+            category = CategoryService.create_category(serializer.validated_data)
+
         except (DjangoValidationError, IntegrityError) as error:
             self.handle_service_error(error)
 
@@ -65,9 +70,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
             data=request.data,
             partial=partial
         )
-
         serializer.is_valid(raise_exception=True)
-
         try:
             updated_category = CategoryService.update_category(
                 category.pk,
@@ -75,7 +78,6 @@ class CategoryViewSet(viewsets.ModelViewSet):
             )
         except (DjangoValidationError, IntegrityError) as error:
             self.handle_service_error(error)
-
         return Response(
             self.get_serializer(updated_category).data,
             status=status.HTTP_200_OK
@@ -84,11 +86,15 @@ class CategoryViewSet(viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         category = self.get_object()
         try:
-            CategoryService.deactivate_category(category.pk)
+            CategoryService.deactivate_category(
+                category.pk
+            )
         except (DjangoValidationError, IntegrityError) as error:
             self.handle_service_error(error)
 
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(
+            status=status.HTTP_204_NO_CONTENT
+        )
 
     @action(
         detail=True,
@@ -96,6 +102,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
         url_path="activate"
     )
     def activate(self, request, pk=None):
+
         category = self.get_object()
         try:
             category = CategoryService.activate_category(
@@ -103,7 +110,6 @@ class CategoryViewSet(viewsets.ModelViewSet):
             )
         except (DjangoValidationError, IntegrityError) as error:
             self.handle_service_error(error)
-
         return Response(
             self.get_serializer(category).data,
             status=status.HTTP_200_OK

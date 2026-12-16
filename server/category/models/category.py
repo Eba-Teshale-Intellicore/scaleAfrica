@@ -1,7 +1,10 @@
 import uuid
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.text import slugify
+
+from cloudinary.models import CloudinaryField
 
 
 class Category(models.Model):
@@ -15,7 +18,7 @@ class Category(models.Model):
         unique=True
     )
     slug = models.SlugField(
-        max_length=120,
+        max_length=180,
         unique=True,
         blank=True
     )
@@ -26,8 +29,12 @@ class Category(models.Model):
         blank=True,
         related_name="subcategories"
     )
-
-    image = models.URLField(blank=True)
+    image = CloudinaryField(
+        "category image",
+        folder="scaleup/categories",
+        blank=True,
+        null=True
+    )
 
     is_feature = models.BooleanField(default=False)
     is_active = models.BooleanField(default=False)
@@ -38,6 +45,7 @@ class Category(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+
         db_table = "categories"
         ordering = ["display_order", "name"]
         indexes = [
@@ -49,36 +57,33 @@ class Category(models.Model):
 
     def generate_unique_slug(self):
 
-        base_slug = slugify(self.name) or "category"
+        base_slug = (slugify(self.name) or "category")[:180]
         slug = base_slug
         counter = 1
 
-        while Category.objects.filter(slug=slug).exclude(
-            pk=self.pk
-        ).exists():
+        while Category.objects.filter(
+            slug=slug
+        ).exclude(pk=self.pk).exists():
 
             suffix = f"-{counter}"
-            slug = f"{base_slug[:120 - len(suffix)]}{suffix}"
+            slug = (
+                f"{base_slug[:180 - len(suffix)]}{suffix}"
+            )
             counter += 1
-
         return slug
+
     def clean(self):
-
         super().clean()
-        if self.parent_id is None:
-            return
-
-        if self.pk and self.parent_id == self.pk:
-            raise ValidationError({
-                "parent": "A category cannot be its own parent."
-            })
-
         current = self.parent
         while current is not None:
             if self.pk and current.pk == self.pk:
                 raise ValidationError({
-                    "parent": "Circular category hierarchy is not allowed."
+                    "parent": (
+                        "Circular category hierarchy "
+                        "is not allowed."
+                    )
                 })
+
             current = current.parent
 
     def save(self, *args, **kwargs):

@@ -67,6 +67,8 @@ DJANGO_APPS = [
 THIRD_PARTY_APPS = [
     "rest_framework",
     "corsheaders",
+    "cloudinary_storage",
+    "cloudinary",
 ]
 LOCAL_APPS = [
     "category",
@@ -180,17 +182,34 @@ ADMIN_API_UUID = uuid.UUID(
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+# =========================================================
+# STATIC AND MEDIA STORAGE
+# =========================================================
+
+STATIC_URL = "/static/"
+MEDIA_URL = "/media/"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# MAILERS = {
+#     'default': {
+#         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+#     },
+# }
+EMAIL_BACKEND = (
+    "django.core.mail.backends.console.EmailBackend"
+)
 
 # =========================================================
 # FRONTEND CONFIGURATION
@@ -206,21 +225,39 @@ CORS_ALLOWED_ORIGINS = get_env_list(
 )
 
 # cloudinary Configurations
-cloudinary.config(
-    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
-    api_key=os.getenv("CLOUDINARY_API_KEY"),
-    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
-    secure=True,
-)
-
-# Cache Configurations
-CACHES = {
-    "default": {
-        "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": os.environ["REDIS_CACHE_URL"],
-        "OPTIONS": {
-            "CLIENT_CLASS": "django_redis.client.DefaultClient",
-        },
-        "TIMEOUT": 300,
-    }
+CLOUDINARY = {
+    "cloud_name": os.environ.get("CLOUDINARY_CLOUD_NAME"),
+    "api_key": os.environ.get("CLOUDINARY_API_KEY"),
+    "api_secret": os.environ.get("CLOUDINARY_API_SECRET"),
+    "secure": True,
 }
+
+if not all([
+    CLOUDINARY["cloud_name"],
+    CLOUDINARY["api_key"],
+    CLOUDINARY["api_secret"],
+]):
+    raise ImproperlyConfigured(
+        "Cloudinary credentials are required."
+    )
+
+cloudinary.config(**CLOUDINARY)
+
+# Django Cloudinary Storage Configuration
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": CLOUDINARY["cloud_name"],
+    "API_KEY": CLOUDINARY["api_key"],
+    "API_SECRET": CLOUDINARY["api_secret"],
+}
+#
+# # Cache Configurations
+# CACHES = {
+#     "default": {
+#         "BACKEND": "django_redis.cache.RedisCache",
+#         "LOCATION": os.environ["REDIS_CACHE_URL"],
+#         "OPTIONS": {
+#             "CLIENT_CLASS": "django_redis.client.DefaultClient",
+#         },
+#         "TIMEOUT": 300,
+#     }
+# }

@@ -1,13 +1,21 @@
-from rest_framework.routers import DefaultRouter
+from django.urls import path
 
-from ..views.public import CategoryPublicViewSet
-
-router = DefaultRouter()
-
-router.register(
-    "categories",
-    CategoryPublicViewSet,
-    basename="public-category"
+from ..views.public import (
+    CategoryPublicListAPIView,
+    CategoryPublicDetailAPIView,
 )
 
-urlpatterns = router.urls
+
+urlpatterns = [
+    path(
+        "categories/",
+        CategoryPublicListAPIView.as_view(),
+        name="public-category-list"
+    ),
+
+    path(
+        "categories/<uuid:pk>/",
+        CategoryPublicDetailAPIView.as_view(),
+        name="public-category-detail"
+    ),
+]
