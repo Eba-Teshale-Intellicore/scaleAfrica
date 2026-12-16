@@ -89,6 +89,7 @@ INSTALLED_APPS = (
 )
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -184,7 +185,13 @@ ADMIN_API_UUID = uuid.UUID(
 # STATIC AND MEDIA STORAGE
 # =========================================================
 
+# =========================================================
+# STATIC AND MEDIA STORAGE
+# =========================================================
+
 STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
 MEDIA_URL = "/media/"
 
 STORAGES = {
