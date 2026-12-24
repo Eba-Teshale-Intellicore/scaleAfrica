@@ -7,26 +7,64 @@ import type {
 } from "../types/category.types";
 
 // Convert category data into FormData.
+// function createCategoryFormData(
+//   data: CategoryCreateInput | CategoryUpdateInput
+// ): FormData {
+//   const formData = new FormData();
+//
+//   Object.entries(data).forEach(([key, value]) => {
+//     if (value === undefined) return;
+//
+//     if (value === null) {
+//       formData.append(key, "");
+//       return;
+//     }
+//
+//     if (value instanceof File) {
+//       formData.append(key, value);
+//       return;
+//     }
+//
+//     formData.append(key, String(value));
+//   });
+//
+
 function createCategoryFormData(
   data: CategoryCreateInput | CategoryUpdateInput
 ): FormData {
   const formData = new FormData();
 
-  Object.entries(data).forEach(([key, value]) => {
-    if (value === undefined) return;
+  if (data.name !== undefined) {
+    formData.append("name", data.name);
+  }
 
-    if (value === null) {
-      formData.append(key, "");
-      return;
-    }
+  if (data.parent !== undefined) {
+    formData.append("parent", data.parent ?? "");
+  }
 
-    if (value instanceof File) {
-      formData.append(key, value);
-      return;
-    }
+  if (data.image_file instanceof File) {
+    formData.append("image_file", data.image_file);
+  }
 
-    formData.append(key, String(value));
-  });
+  if (data.remove_image !== undefined) {
+    formData.append("remove_image", String(data.remove_image));
+  }
+
+  if (data.is_feature !== undefined) {
+    formData.append("is_feature", String(data.is_feature));
+  }
+
+  if (data.is_active !== undefined) {
+    formData.append("is_active", String(data.is_active));
+  }
+
+  if (data.display_order !== undefined) {
+    formData.append("display_order", String(data.display_order));
+  }
+
+  return formData;
+}
+
 
   return formData;
 }
@@ -39,7 +77,7 @@ export const categoryService = {
 
   async getCategories(): Promise<Category[]> {
     const response = await api.get<Category[]>(
-      "/categories/"
+      "/admin/categories/"
     );
 
     return response.data;
@@ -51,7 +89,7 @@ export const categoryService = {
 
   async getCategory(id: string): Promise<Category> {
     const response = await api.get<Category>(
-      `/categories/${id}/`
+      `/admin/categories/${id}/`
     );
 
     return response.data;
@@ -67,7 +105,7 @@ export const categoryService = {
     const formData = createCategoryFormData(data);
 
     const response = await api.post<Category>(
-      "/categories/",
+      "/admin/categories/",
       formData
     );
 
@@ -85,7 +123,7 @@ export const categoryService = {
     const formData = createCategoryFormData(data);
 
     const response = await api.patch<Category>(
-      `/categories/${id}/`,
+      `/admin/categories/${id}/`,
       formData
     );
 
@@ -97,7 +135,7 @@ export const categoryService = {
   // ==========================================
 
   async deactivateCategory(id: string): Promise<void> {
-    await api.delete(`/categories/${id}/`);
+    await api.delete(`/admin/categories/${id}/`);
   },
 
   // ==========================================
@@ -106,7 +144,7 @@ export const categoryService = {
 
   async activateCategory(id: string): Promise<Category> {
     const response = await api.post<Category>(
-      `/categories/${id}/activate/`
+      `/admin/categories/${id}/activate/`
     );
 
     return response.data;

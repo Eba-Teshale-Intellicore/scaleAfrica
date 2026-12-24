@@ -16,6 +16,9 @@ from ..serializers.admin import CategorySerializer
 from ..services.category_service import CategoryService
 from ..permissions import AdminAPIUUIDPermission
 
+import logging
+
+logger = logging.getLogger(__name__)
 
 class CategoryViewSet(viewsets.ModelViewSet):
 
@@ -46,16 +49,34 @@ class CategoryViewSet(viewsets.ModelViewSet):
                 "The category conflicts with existing database data."
             )
         raise error
-
+#
+#     def create(self, request, *args, **kwargs):
+#         serializer = self.get_serializer(data=request.data)
+#         serializer.is_valid(raise_exception=True)
+#
+#         try:
+#             category = CategoryService.create_category(serializer.validated_data)
+#
+#         except (DjangoValidationError, IntegrityError) as error:
+#             self.handle_service_error(error)
+#
+#         return Response(
+#             self.get_serializer(category).data,
+#             status=status.HTTP_201_CREATED
+#         )
     def create(self, request, *args, **kwargs):
+
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         try:
-            category = CategoryService.create_category(serializer.validated_data)
+            category = CategoryService.create_category(
+                serializer.validated_data
+            )
 
-        except (DjangoValidationError, IntegrityError) as error:
-            self.handle_service_error(error)
+        except Exception:
+            logger.exception("CATEGORY CREATION FAILED")
+            raise
 
         return Response(
             self.get_serializer(category).data,

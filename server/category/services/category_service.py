@@ -1,6 +1,7 @@
 import logging
 import cloudinary.uploader
 
+
 from django.db import transaction
 
 from ..models.category import Category
