@@ -10,6 +10,14 @@ ALLOWED_HOSTS = get_env_list(
     "ALLOWED_HOSTS",
 )
 
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://your-actual-frontend-domain.vercel.app",
+]
+
+CORS_ALLOW_CREDENTIALS = True
+
 if not ALLOWED_HOSTS:
     raise ImproperlyConfigured(
         "ALLOWED_HOSTS must be configured in production."
