@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import axios from "axios";
 
 import {
   categorySchema,
@@ -103,13 +104,39 @@ export default function CategoryForm({
 
       onSuccess();
 
-    } catch (error) {
+    }
+    // catch (error) {
+    //   setFormError(
+    //     error instanceof Error
+    //       ? error.message
+    //       : "Failed to save category."
+    //   );
+    // }
+    catch (error) {
+    if (axios.isAxiosError(error)) {
+      console.error("CATEGORY API ERROR:", {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message,
+      });
+
+      setFormError(
+        JSON.stringify(
+          error.response?.data ?? error.message,
+          null,
+          2
+        )
+      );
+    } else {
+      console.error(error);
+
       setFormError(
         error instanceof Error
           ? error.message
           : "Failed to save category."
       );
     }
+  }
   }
 
   return (

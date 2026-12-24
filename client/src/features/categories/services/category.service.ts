@@ -5,8 +5,8 @@ import type {
   CategoryCreateInput,
   CategoryUpdateInput,
 } from "../types/category.types";
-
-// Convert category data into FormData.
+//
+// // Convert category data into FormData.
 // function createCategoryFormData(
 //   data: CategoryCreateInput | CategoryUpdateInput
 // ): FormData {
@@ -28,6 +28,10 @@ import type {
 //     formData.append(key, String(value));
 //   });
 //
+//   return formData;
+// }
+//
+
 
 function createCategoryFormData(
   data: CategoryCreateInput | CategoryUpdateInput
@@ -61,13 +65,26 @@ function createCategoryFormData(
   if (data.display_order !== undefined) {
     formData.append("display_order", String(data.display_order));
   }
+  console.log("========== CATEGORY FORMDATA ==========");
+
+  formData.forEach((value, key) => {
+    if (value instanceof File) {
+      console.log("IMAGE:", {
+        field: key,
+        name: value.name,
+        type: value.type,
+        size: value.size,
+      });
+    } else {
+      console.log(`${key}:`, value);
+    }
+  });
+
+  console.log("========================================");
 
   return formData;
 }
 
-
-  return formData;
-}
 
 export const categoryService = {
 
@@ -99,19 +116,46 @@ export const categoryService = {
   // CREATE CATEGORY
   // ==========================================
 
-  async createCategory(
-    data: CategoryCreateInput
-  ): Promise<Category> {
-    const formData = createCategoryFormData(data);
+//   async createCategory(
+//     data: CategoryCreateInput
+//   ): Promise<Category> {
+//     const formData = createCategoryFormData(data);
+//
+//     const response = await api.post<Category>(
+//       "/admin/categories/",
+//       formData
+//     );
+//
+//     return response.data;
+//   },
 
-    const response = await api.post<Category>(
-      "/admin/categories/",
-      formData
-    );
+async createCategory(
+  data: CategoryCreateInput
+): Promise<Category> {
 
-    return response.data;
-  },
+  const formData = createCategoryFormData(data);
 
+  console.log("CATEGORY FORM DATA:");
+
+  formData.forEach((value, key) => {
+    if (value instanceof File) {
+      console.log(key, {
+        name: value.name,
+        type: value.type,
+        size: value.size,
+      });
+    } else {
+      console.log(key, value);
+    }
+  });
+
+  const response = await api.post<Category>(
+    "/admin/categories/",
+    formData
+  );
+
+  return response.data;
+},
   // ==========================================
   // UPDATE CATEGORY
   // ==========================================
