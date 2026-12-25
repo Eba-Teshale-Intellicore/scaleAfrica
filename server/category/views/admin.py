@@ -23,9 +23,7 @@ logger = logging.getLogger(__name__)
 class CategoryViewSet(viewsets.ModelViewSet):
 
     serializer_class = CategorySerializer
-
     parser_classes = [ MultiPartParser,FormParser,JSONParser,]
-
     # permission_classes = [ IsAdminUser,AdminAPIUUIDPermission,]
     permission_classes = [AllowAny]
 
@@ -49,34 +47,16 @@ class CategoryViewSet(viewsets.ModelViewSet):
                 "The category conflicts with existing database data."
             )
         raise error
-#
-#     def create(self, request, *args, **kwargs):
-#         serializer = self.get_serializer(data=request.data)
-#         serializer.is_valid(raise_exception=True)
-#
-#         try:
-#             category = CategoryService.create_category(serializer.validated_data)
-#
-#         except (DjangoValidationError, IntegrityError) as error:
-#             self.handle_service_error(error)
-#
-#         return Response(
-#             self.get_serializer(category).data,
-#             status=status.HTTP_201_CREATED
-#         )
-    def create(self, request, *args, **kwargs):
 
+    def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         try:
-            category = CategoryService.create_category(
-                serializer.validated_data
-            )
+            category = CategoryService.create_category(serializer.validated_data)
 
-        except Exception:
-            logger.exception("CATEGORY CREATION FAILED")
-            raise
+        except (DjangoValidationError, IntegrityError) as error:
+            self.handle_service_error(error)
 
         return Response(
             self.get_serializer(category).data,
@@ -123,7 +103,6 @@ class CategoryViewSet(viewsets.ModelViewSet):
         url_path="activate"
     )
     def activate(self, request, pk=None):
-
         category = self.get_object()
         try:
             category = CategoryService.activate_category(

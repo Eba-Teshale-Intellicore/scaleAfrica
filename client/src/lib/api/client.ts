@@ -10,5 +10,4 @@ const api = axios.create({
 });
 
 console.log("API BASE URL:", api.defaults.baseURL);
-
 export default api;

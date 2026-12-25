@@ -1,26 +1,175 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* 60% - Neutral */
+  --background: #FFFFFF;
+  --foreground: #000000;
+
+  /* 30% - Supporting surfaces */
+  --surface: #FFFFFF;
+  --surface-elevated: #F8FAFC;
+
+  --primary: #121317;
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #F6FBFF;
+  --secondary-foreground: #000000;
+
+  /* 10% - Accent */
+  --accent: #95D0FD;
+  --accent-foreground: #000000;
+
+  /* Semantic colors */
+  --muted: #EEF5FA;
+  --muted-foreground: #121317;
+
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+
+  /* Borders and focus */
+  --border: #D5E4F0;
+  --input: #C6DCF0;
+  --ring: #0284C7;
+  --card: rgb(255 255 255 / 10%);
+}
+
+
+.dark {
+  color-scheme: dark;
+
+  /* 60% - Neutral */
+  --background: #000000;
+  --foreground: #FFFFFF;
+
+  /* 30% - Supporting surfaces */
+  --surface: #111111;
+  --surface-elevated: #1A1A1A;
+
+  --primary: #F6FBFF;
+  --primary-foreground: #000000;
+
+  --secondary: #121317;
+  --secondary-foreground: #FFFFFF;
+
+  /* 10% - Accent */
+  --accent: #95D0FD;
+  --accent-foreground: #000000;
+
+  /* Semantic colors */
+  --muted: #161B22;
+  --muted-foreground: #121317;
+
+  --destructive: #F87171;
+  --destructive-foreground: #000000;
+
+  /* Borders and focus */
+  --border: #232B35;
+  --input: #2E3846;
+  --ring: #95D0FD;
+  --card: rgb(17 17 17 / 10%);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-card: var(--card);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+
+/*GLOBAL STYLES*/
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #95D0FD;
+  color: #000000;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .section-padding {
+    @apply py-20 sm:py-24 lg:py-28;
+  }
+
+  .surface-glass {
+    background: color-mix(
+      in srgb,
+      var(--surface) 10%,
+      transparent
+    );
+    @apply border border-border/70 backdrop-blur-xl;
+  }
+
+  .card-saas {
+    @apply bg-surface border border-border rounded-xl p-6 shadow-xs;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs transition hover:opacity-90 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-lg border border-border bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition hover:bg-secondary/80 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .input-saas {
+    @apply w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

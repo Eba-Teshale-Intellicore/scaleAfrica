@@ -1,20 +1,16 @@
 
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
+
 import { Toaster } from "sonner";
 import "./globals.css";
 import Providers from "./providers";
+import { ThemeProvider } from "@/components/ui/theme/theme-provider";
+import ShaderGradientBg from "@/components/ui/background/shader-gradient";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Scale Africa",
@@ -29,13 +25,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className={`${inter.variable} ${manrope.variable} min-h-full flex flex-col`}>
+        <ShaderGradientBg/>
+        <ThemeProvider>
           <Providers>
             {children}
+            <Toaster position="top-right" richColors />
           </Providers>
-        <Toaster position="top-right" richColors />
+        </ThemeProvider>
       </body>
     </html>
   );

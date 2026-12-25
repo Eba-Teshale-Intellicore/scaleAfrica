@@ -1,3 +1,4 @@
+import DashBoarLayout from "@/layouts/(admin)/dashboard/dashboard-layout";
 import type { ReactNode } from "react";
 
 export default function AdminLayout({
@@ -5,5 +6,9 @@ export default function AdminLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  return <>{children}</>;
+  return <>
+    <DashBoarLayout>
+      {children}
+    </DashBoarLayout>
+  </>;
 }

@@ -27,10 +27,8 @@ export function getApiErrorMessage(error: unknown): string {
     if (error.code === "ECONNABORTED") {
       return "Request timed out. Please try again.";
     }
-
     return error.message || "API request failed.";
   }
-
   if (error instanceof Error) {
     return error.message;
   }

@@ -14,10 +14,7 @@ export { useActivateCategory } from "./hooks/use-activate-category";
 export { categoryService } from "./services/category.service";
 
 // Schemas
-export {
-  categorySchema,
-  categoryUpdateSchema,
-} from "./schemas/category.schema";
+export { categorySchema, categoryUpdateSchema,} from "./schemas/category.schema";
 
 // Types
 export type {

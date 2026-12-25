@@ -1,19 +1,19 @@
 "use client";
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center">
-      <h2>Something went wrong!</h2>
+import { LoaderCircle } from "lucide-react";
 
-      <button onClick={() => reset()}>
-        Try again
-      </button>
+export default function Loading() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+      <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+      <div className="space-y-1 text-center">
+        <h2 className="text-lg font-semibold">
+          Loading...
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Please wait while we prepare everything.
+        </p>
+      </div>
     </div>
   );
 }

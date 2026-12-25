@@ -7,10 +7,7 @@ from rest_framework.permissions import AllowAny
 from ..models.category import Category
 from ..serializers.public import CategoryPublicSerializer
 
-
-
 class CategoryPublicListAPIView(APIView):
-
     permission_classes = [AllowAny]
 
     def get(self, request):
@@ -19,7 +16,6 @@ class CategoryPublicListAPIView(APIView):
         return Response(serializer.data)
 
 class CategoryPublicDetailAPIView(APIView):
-
     permission_classes = [AllowAny]
 
     def get(self, request, pk):

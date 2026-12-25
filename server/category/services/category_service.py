@@ -1,7 +1,6 @@
 import logging
 import cloudinary.uploader
 
-
 from django.db import transaction
 
 from ..models.category import Category
@@ -24,56 +23,14 @@ class CategoryService:
 
     CLOUDINARY_FOLDER = "scaleup/categories"
 
-    # =====================================================
-    # CLOUDINARY OPERATIONS
-    # =====================================================
-
-    # @staticmethod
-    # def upload_category_image(image_file):
-    #     result = cloudinary.uploader.upload(
-    #         image_file,
-    #         folder=CategoryService.CLOUDINARY_FOLDER,
-    #         resource_type="image",
-    #     )
-    #     return result["public_id"]
-    #
     @staticmethod
     def upload_category_image(image_file):
-        try:
-            logger.info("========== CLOUDINARY UPLOAD STARTED ==========")
-
-            logger.info("Filename: %s", image_file.name)
-            logger.info("Content type: %s", image_file.content_type)
-            logger.info("File size: %s bytes", image_file.size)
-
-            image_file.seek(0)
-
-            result = cloudinary.uploader.upload(
-                image_file,
-                folder=CategoryService.CLOUDINARY_FOLDER,
-                resource_type="image",
-            )
-
-            logger.info("Cloudinary upload response: %s", {
-                "public_id": result.get("public_id"),
-                "format": result.get("format"),
-                "resource_type": result.get("resource_type"),
-            })
-
-            public_id = result.get("public_id")
-
-            if not public_id:
-                raise ValueError("Cloudinary did not return a public_id.")
-
-            logger.info("========== CLOUDINARY UPLOAD SUCCESS ==========")
-
-            return public_id
-
-        except Exception:
-            logger.exception("========== CLOUDINARY UPLOAD FAILED ==========")
-            raise
-
-
+        result = cloudinary.uploader.upload(
+            image_file,
+            folder=CategoryService.CLOUDINARY_FOLDER,
+            resource_type="image",
+        )
+        return result["public_id"]
 
     @staticmethod
     def delete_category_image(public_id):
@@ -94,91 +51,46 @@ class CategoryService:
     # =====================================================
     # CREATE CATEGORY
     # =====================================================
-#
-#     @staticmethod
-#     @transaction.atomic
-#     def create_category(validated_data):
-#
-#         validated_data = validated_data.copy()
-#         image_file = validated_data.pop(
-#             "image_file",
-#             None
-#         )
-#         remove_image = validated_data.pop(
-#             "remove_image",
-#             False
-#         )
-#         if remove_image and image_file:
-#             raise ValidationError(
-#                 "Cannot upload and remove an image simultaneously."
-#             )
-#         category = Category(**validated_data)
-#         uploaded_public_id = None
-#         try:
-#             if image_file:
-#                 uploaded_public_id = (
-#                     CategoryService.upload_category_image(
-#                         image_file
-#                     )
-#                 )
-#                 category.image = uploaded_public_id
-#             category.full_clean()
-#             category.save()
-#
-#         except Exception:
-#             if uploaded_public_id:
-#                 CategoryService.delete_category_image(
-#                     uploaded_public_id
-#                 )
-#             raise
-#         return category
 
     @staticmethod
     @transaction.atomic
     def create_category(validated_data):
 
-        logger.info("CATEGORY CREATION: START")
-
         validated_data = validated_data.copy()
-
-        image_file = validated_data.pop("image_file", None)
-        validated_data.pop("remove_image", False)
-
+        image_file = validated_data.pop(
+            "image_file",
+            None
+        )
+        remove_image = validated_data.pop(
+            "remove_image",
+            False
+        )
+        if remove_image and image_file:
+            raise ValidationError(
+                "Cannot upload and remove an image simultaneously."
+            )
         category = Category(**validated_data)
-
         uploaded_public_id = None
-
         try:
             if image_file:
-                logger.info("CATEGORY CREATION: UPLOADING IMAGE")
-
                 uploaded_public_id = (
-                    CategoryService.upload_category_image(image_file)
+                    CategoryService.upload_category_image(
+                        image_file
+                    )
                 )
-
-                logger.info("CATEGORY CREATION: ASSIGNING IMAGE")
-
                 category.image = uploaded_public_id
-
-            logger.info("CATEGORY CREATION: FULL CLEAN")
-
             category.full_clean()
-
-            logger.info("CATEGORY CREATION: SAVING DATABASE")
-
             category.save()
 
-            logger.info("CATEGORY CREATION: DATABASE SAVE SUCCESS")
-
         except Exception:
-            logger.exception("CATEGORY CREATION FAILED")
-
             if uploaded_public_id:
-                CategoryService.delete_category_image(uploaded_public_id)
-
+                CategoryService.delete_category_image(
+                    uploaded_public_id
+                )
             raise
-
         return category
+
+
 
     # =====================================================
     # UPDATE CATEGORY

@@ -16,9 +16,6 @@ export const queryKeys = {
   },
 };
 
-//
-//
-// // Example query keys:
 // // ["categories"]
 //
 // ["categories", "list", {}]
