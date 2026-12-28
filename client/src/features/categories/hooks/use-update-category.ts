@@ -27,7 +27,7 @@ export function useUpdateCategory() {
       );
 
       queryClient.invalidateQueries({
-        queryKey: queryKeys.categories.lists(),
+        queryKey: queryKeys.categories.all,
       });
     },
   });

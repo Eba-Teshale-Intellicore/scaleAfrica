@@ -12,7 +12,6 @@ urlpatterns = [
         CategoryPublicListAPIView.as_view(),
         name="public-category-list"
     ),
-
     path(
         "categories/<uuid:pk>/",
         CategoryPublicDetailAPIView.as_view(),

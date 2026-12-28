@@ -5,6 +5,7 @@ from ..models.category import Category
 
 class CategorySerializer(serializers.ModelSerializer):
 
+    level = serializers.ReadOnlyField()
     image_file = serializers.ImageField(
         write_only=True,
         required=False,
@@ -16,13 +17,14 @@ class CategorySerializer(serializers.ModelSerializer):
         required=False,
         default=False
     )
-
     class Meta:
         model = Category
+
         fields = [
             "id",
             "name",
             "slug",
+            "level",
             "parent",
             "image_file",
             "remove_image",
@@ -37,6 +39,7 @@ class CategorySerializer(serializers.ModelSerializer):
         read_only_fields = [
             "id",
             "slug",
+            "level",
             "created_at",
             "updated_at",
         ]
@@ -49,25 +52,37 @@ class CategorySerializer(serializers.ModelSerializer):
     def validate_parent(self, parent):
         if parent is None:
             return parent
-        instance = self.instance
-        current = parent
-
-        while current is not None:
-            if instance and current.pk == instance.pk:
-                raise serializers.ValidationError(
-                    "Circular category hierarchy is not allowed."
-                )
-            current = current.parent
+        if parent.parent_id is not None:
+            raise serializers.ValidationError(
+                "Only primary categories can be selected as parents."
+            )
+        if self.instance and parent.pk == self.instance.pk:
+            raise serializers.ValidationError(
+                "A category cannot be its own parent."
+            )
         return parent
 
     def validate(self, attrs):
-
-        if attrs.get("image_file") and attrs.get("remove_image"):
+        image_file = attrs.get("image_file")
+        remove_image = attrs.get("remove_image", False)
+        if image_file and remove_image:
             raise serializers.ValidationError({
                 "image_file": (
                     "You cannot upload and remove an image "
                     "in the same request."
                 )
             })
-
+        instance = self.instance
+        if instance and instance.subcategories.exists():
+            new_parent = attrs.get(
+                "parent",
+                instance.parent
+            )
+            if new_parent is not None:
+                raise serializers.ValidationError({
+                    "parent": (
+                        "A primary category with secondary "
+                        "categories cannot become secondary."
+                    )
+                })
         return attrs

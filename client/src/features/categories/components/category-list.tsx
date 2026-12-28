@@ -2,52 +2,51 @@
 
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+
 import { useCategories } from "../hooks/use-categories";
-
 import { useActivateCategory } from "../hooks/use-activate-category";
-
 import { useDeactivateCategory } from "../hooks/use-deactivate-category";
 
-import CategoryItem from "./category-item";
-
+import CategoryTable from "./category-table";
 import CategoryForm from "./category-form";
 
 import type { Category } from "../types/category.types";
 
 export default function CategoryList() {
+  // 1. Fetch categories
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    isFetching,
+    refetch,
+  } = useCategories();
 
-  const { data, isLoading, isError, error, refetch } =
-    useCategories();
-
+  // 2. Mutations
   const activateMutation = useActivateCategory();
-
   const deactivateMutation = useDeactivateCategory();
 
+  // 3. Local state
   const [selectedCategory, setSelectedCategory] =
     useState<Category | null>(null);
 
   const [showForm, setShowForm] = useState(false);
-
   const [actionError, setActionError] = useState("");
 
-  if (isLoading) {
-    return <p>Loading categories...</p>;
-  }
+  const [search, setSearch] = useState("");
 
-  if (isError) {
-    return (
-      <div>
-        <p>{error.message}</p>
-
-        <button onClick={() => refetch()}>
-          Retry
-        </button>
-      </div>
-    );
-  }
-
+  // 4. Categories data
   const categories = data ?? [];
 
+  // 5. Search filtering
+  const filteredCategories = categories.filter((category) =>
+    category.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  // 6. Activate category
   async function handleActivate(id: string) {
     setActionError("");
 
@@ -62,6 +61,7 @@ export default function CategoryList() {
     }
   }
 
+  // 7. Deactivate category
   async function handleDeactivate(id: string) {
     setActionError("");
 
@@ -77,44 +77,38 @@ export default function CategoryList() {
   }
 
   return (
-    <section className="space-y-6">
+    <div className="space-y-6">
 
       {/* Header */}
-
-      <div className="flex items-center justify-between">
-
+      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold">
             Categories
           </h1>
 
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Manage Scale Africa categories.
           </p>
         </div>
 
-        <button
+        <Button
           onClick={() => {
             setSelectedCategory(null);
             setShowForm(true);
           }}
-          className="rounded-lg bg-black px-4 py-3 text-white"
         >
-          + Create Category
-        </button>
-
-      </div>
-
-      {/* Action Error */}
+          <Plus className="size-4" />
+          Create Category
+        </Button>
+      </section>
 
       {actionError && (
-        <p className="text-sm text-red-600">
+        <p className="text-sm text-destructive">
           {actionError}
         </p>
       )}
 
-      {/* Form */}
-
+      {/* Category Form */}
       {showForm && (
         <CategoryForm
           category={selectedCategory}
@@ -130,39 +124,43 @@ export default function CategoryList() {
         />
       )}
 
-      {/* Category List */}
+      {/* Category Table */}
+      <section className="overflow-hidden rounded-xl border border-border bg-surface/40">
 
-      <div className="grid gap-4">
+        <CategoryTable
+          category={filteredCategories}
+          isLoading={isLoading}
+          error={
+            isError
+              ? error instanceof Error
+                ? error.message
+                : "Unable to load categories."
+              : null
+          }
+          isRefreshing={isFetching && !isLoading}
+          onRefresh={() => refetch()}
+          onSearch={setSearch}
 
-        {categories.length === 0 ? (
-          <p className="rounded-lg border p-6 text-center text-gray-500">
-            No categories found.
-          </p>
-        ) : (
-          categories.map((category) => (
-            <CategoryItem
-              key={category.id}
-              category={category}
-              onEdit={(item) => {
-                setSelectedCategory(item);
-                setShowForm(true);
-              }}
-              onActivate={handleActivate}
-              onDeactivate={handleDeactivate}
-              isActivating={
-                activateMutation.isPending &&
-                activateMutation.variables === category.id
-              }
-              isDeactivating={
-                deactivateMutation.isPending &&
-                deactivateMutation.variables === category.id
-              }
-            />
-          ))
-        )}
+          onEdit={(category) => {
+            setSelectedCategory(category);
+            setShowForm(true);
+          }}
 
-      </div>
+          onActivate={handleActivate}
+          onDeactivate={handleDeactivate}
 
-    </section>
+          activatingCategoryId={
+            activateMutation.isPending
+              ? activateMutation.variables ?? null
+              : null
+          }
+          deactivatingCategoryId={
+            deactivateMutation.isPending
+              ? deactivateMutation.variables ?? null
+              : null
+          }
+        />
+      </section>
+    </div>
   );
 }

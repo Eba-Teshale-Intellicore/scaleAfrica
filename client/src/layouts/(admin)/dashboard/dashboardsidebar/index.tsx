@@ -7,9 +7,13 @@ import SidebarHeader from "./sidebarheader";
 import SideBarNav from "./sidebarnav";
 import SideBarFoot from "./sidebarfoot";
 
-export default function DashBoarSidebar() {
+
+interface DashBoarSidebarProps{
+  isCollapsed: boolean;
+  onToggle: () => void;
+}
+export default function DashBoarSidebar({isCollapsed, onToggle}: DashBoarSidebarProps) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(false);
 
   return (
     <>
@@ -35,11 +39,10 @@ export default function DashBoarSidebar() {
       <aside
         className={`
           fixed inset-y-0 left-0 z-50 flex flex-col
-          border-r border-border bg-card
+          border-r border-border bg-surface lg:bg-card
           transition-all duration-300
-
           w-64
-          ${isCollapsed ? "lg:w-20" : "lg:w-64"}
+          ${isCollapsed ? "lg:w-20" : "lg:w-[255px]"}
 
           ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
 
@@ -50,7 +53,7 @@ export default function DashBoarSidebar() {
         <SidebarHeader
           isCollapsed={isCollapsed}
           onClose={() => setIsMobileOpen(false)}
-          onToggle={() => setIsCollapsed(prev => !prev)}
+          onToggle={onToggle}
         />
 
         {/* Navigation */}
@@ -67,6 +70,7 @@ export default function DashBoarSidebar() {
         </div>
 
       </aside>
+
     </>
   );
 }

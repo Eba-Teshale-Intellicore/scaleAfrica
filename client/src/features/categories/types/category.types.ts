@@ -1,7 +1,9 @@
+export type CategoryLevel = "primary" | "secondary";
 export interface Category {
   id: string;
   name: string;
   slug: string;
+  level: CategoryLevel;
   parent: string | null;
   image_url: string | null;
   is_feature: boolean;

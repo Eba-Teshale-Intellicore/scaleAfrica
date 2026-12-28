@@ -14,6 +14,11 @@ export const categorySchema = z.object({
 
   image_file: z
     .file()
+    .max(5 * 1024 * 1024, "Image size must not exceed 5 MB.")
+    .mime(
+      ["image/jpeg", "image/png", "image/webp"],
+      "Only JPEG, PNG, and WebP images are allowed."
+    )
     .nullable()
     .optional(),
 
@@ -30,8 +35,6 @@ export const categorySchema = z.object({
 export type CategoryFormValues = z.infer<
   typeof categorySchema
 >;
-
-
 
 export const categoryUpdateSchema = categorySchema.extend({
   remove_image: z.boolean().default(false),

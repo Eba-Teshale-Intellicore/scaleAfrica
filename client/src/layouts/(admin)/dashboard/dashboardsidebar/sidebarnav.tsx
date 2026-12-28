@@ -11,8 +11,8 @@ interface SideBarNavProps {
 
 const nav = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Discover", href: "/discover", icon: Compass },
-  { label: "Category", href: "/category", icon:  Tags}
+  { label: "Category", href: "/dashboard/categories", icon: Tags },
+  { label: "Settings", href: "/dashboard/settings", icon:  Compass}
 ]
 
 export default function SideBarNav({ isCollapsed,onClose, }: SideBarNavProps) {
@@ -25,7 +25,7 @@ export default function SideBarNav({ isCollapsed,onClose, }: SideBarNavProps) {
       >
         {nav.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href ||pathname.startsWith(`${item.href}/`);
+          const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
           return (
             <>
               <Link
@@ -39,10 +39,9 @@ export default function SideBarNav({ isCollapsed,onClose, }: SideBarNavProps) {
                   transition-colors
 
                   ${isActive
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted"
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                  : "text-secondary-foreground hover:bg-muted"
                   }
-
                   ${isCollapsed ? "lg:justify-center lg:px-1" : ""}
                   `}
               >

@@ -5,30 +5,36 @@
 :root {
   color-scheme: light;
 
-  /* 60% - Neutral */
-  --background: #FFFFFF;
-  --foreground: #000000;
+  --background: #F7F8FA;
+  --foreground: #121317;
 
-  /* 30% - Supporting surfaces */
   --surface: #FFFFFF;
-  --surface-elevated: #F8FAFC;
+  --surface-foreground: #121317;
 
-  --primary: #121317;
+  --primary: #121317 ;
   --primary-foreground: #FFFFFF;
 
-  --secondary: #F6FBFF;
-  --secondary-foreground: #000000;
+  --secondary: #EAF3FA;
+  --secondary-foreground: #121317;
 
-  /* 10% - Accent */
   --accent: #95D0FD;
-  --accent-foreground: #000000;
+  --accent-foreground: #121317;
 
   /* Semantic colors */
   --muted: #EEF5FA;
-  --muted-foreground: #121317;
+  --muted-foreground: #64748B;
 
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
+
+  --success: #15803D;
+  --success-foreground: #FFFFFF;
+
+  --warning: #B45309;
+  --warning-foreground: #FFFFFF;
+
+  --info: #0284C7;
+  --info-foreground: #FFFFFF;
 
   /* Borders and focus */
   --border: #D5E4F0;
@@ -42,33 +48,42 @@
   color-scheme: dark;
 
   /* 60% - Neutral */
-  --background: #000000;
-  --foreground: #FFFFFF;
+  --background: #0B1120;
+  --foreground: #F1F5F9;
 
-  /* 30% - Supporting surfaces */
-  --surface: #111111;
-  --surface-elevated: #1A1A1A;
+  --surface: #111C2E;
+  --surface-foreground: #F1F5F9;
 
   --primary: #F6FBFF;
-  --primary-foreground: #000000;
+  --primary-foreground: #121317;
 
-  --secondary: #121317;
-  --secondary-foreground: #FFFFFF;
+  --secondary: #1E293B;
+  --secondary-foreground: #E2E8F0;
 
-  /* 10% - Accent */
-  --accent: #95D0FD;
-  --accent-foreground: #000000;
+  --primary: #F6FBFF;
+  --primary-foreground: #0B1120;
 
-  /* Semantic colors */
-  --muted: #161B22;
-  --muted-foreground: #121317;
+  --accent: #1E3A5F;
+  --accent-foreground: #95D0FD;
+
+  --muted: #161F2D;
+  --muted-foreground: #94A3B8;
 
   --destructive: #F87171;
-  --destructive-foreground: #000000;
+  --destructive-foreground: #0B1120;
+
+  --success: #4ADE80;
+  --success-foreground: #0B1120;
+
+  --warning: #FBBF24;
+  --warning-foreground: #0B1120;
+
+  --info: #7DD3FC;
+  --info-foreground: #0B1120;
 
   /* Borders and focus */
-  --border: #232B35;
-  --input: #2E3846;
+  --border: #263449;
+  --input: #334155;
   --ring: #95D0FD;
   --card: rgb(17 17 17 / 10%);
 }
@@ -78,7 +93,7 @@
   --color-foreground: var(--foreground);
 
   --color-surface: var(--surface);
-  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-foreground: var(--surface-foreground);
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -94,6 +109,15 @@
 
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
 
   --color-border: var(--border);
   --color-input: var(--input);
