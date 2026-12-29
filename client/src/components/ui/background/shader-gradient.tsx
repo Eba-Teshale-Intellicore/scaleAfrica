@@ -22,7 +22,7 @@ export default function ShaderGradientBg() {
   }, []);
 
   return (
-    <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <ShaderGradientCanvas
         style={{
           width: "100%",

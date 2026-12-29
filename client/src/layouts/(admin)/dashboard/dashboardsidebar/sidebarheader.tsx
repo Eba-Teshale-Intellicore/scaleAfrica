@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { X,PanelLeftClose, PanelLeftOpen, ChevronLeft, ChevronRight} from "lucide-react";
+import { X, PanelLeftClose, PanelLeftOpen, ChevronLeft, ChevronRight} from "lucide-react";
 
 interface SidebarHeaderProps {
   isCollapsed: boolean;
@@ -23,7 +23,6 @@ export default function SidebarHeader({ isCollapsed,onClose,onToggle, }: Sidebar
           <span className="transition-opacity group-hover:lg:opacity-0">
             S
           </span>
-          {/* Hover Chevron */}
           {isCollapsed && (
             <button
               type="button"
@@ -52,7 +51,6 @@ export default function SidebarHeader({ isCollapsed,onClose,onToggle, }: Sidebar
         </span>
 
       </Link>
-      {/* Desktop Collapse */}
       {!isCollapsed && (
         <button
           onClick={onToggle}
@@ -64,7 +62,6 @@ export default function SidebarHeader({ isCollapsed,onClose,onToggle, }: Sidebar
         </button>
       )}
 
-      {/* Mobile Close */}
       <button
         onClick={onClose}
         className="rounded-lg p-2 hover:bg-accent lg:hidden"

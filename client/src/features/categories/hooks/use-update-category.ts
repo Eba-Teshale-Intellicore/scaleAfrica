@@ -4,9 +4,7 @@ import {
 } from "@tanstack/react-query";
 import { categoryService } from "../services/category.service";
 import { queryKeys } from "@/lib/query/query-keys";
-import type {
-  CategoryUpdateInput,
-} from "../types/category.types";
+import type { CategoryUpdateInput,} from "../types/admin.types";
 
 interface UpdateCategoryVariables {
   id: string;

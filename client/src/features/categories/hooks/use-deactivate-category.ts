@@ -1,7 +1,4 @@
-import {
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation,useQueryClient, } from "@tanstack/react-query";
 import { categoryService } from "../services/category.service";
 import { queryKeys } from "@/lib/query/query-keys";
 
@@ -18,7 +15,7 @@ export function useDeactivateCategory() {
       });
 
       queryClient.invalidateQueries({
-        queryKey: queryKeys.categories.lists(),
+        queryKey: queryKeys.categories.all,
       });
     },
   });

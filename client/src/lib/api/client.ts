@@ -8,6 +8,4 @@ const api = axios.create({
     Accept: "application/json",
   },
 });
-
-console.log("API BASE URL:", api.defaults.baseURL);
 export default api;

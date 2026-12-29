@@ -1,11 +1,10 @@
 import { Button } from "@/components/ui/button";
-import type { Category } from "../types/category.types";
+import type { Category } from "../types/admin.types";
 import { Loader2, Pencil, Power, PowerOff, RefreshCcw, Search } from "lucide-react";
 import Loading from "@/components/feedback/loading";
 import ErrorState from "@/components/feedback/error-state";
 import EmptyState from "@/components/feedback/empty-state";
 
-import Router from "next/router";
 interface CategoryTableProps {
   category: Category[];
   isLoading: boolean;
@@ -36,7 +35,6 @@ export default function CategoryTable({
   activatingCategoryId,
   deactivatingCategoryId,
 }: CategoryTableProps) {
-const router = Router
   return (
     <>
       <div className="flex flex-col justify-between gap-4 border-b border-border p-4 sm:flex-row sm:items-center sm:p-5">
@@ -142,8 +140,18 @@ const router = Router
                     <td className="px-5 py-4">
                       {cat.is_feature ? "Featured" : "Not featured"}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4">
-                      {cat.level}
+                    <td className="px-5 py-4">
+                      <div className="flex flex-col gap-1">
+                        <span className="font-medium capitalize">
+                          {cat.level}
+                        </span>
+
+                        <span className="text-xs text-muted-foreground">
+                          {cat.parent
+                            ? category.find((item) => item.id === cat.parent)?.name ?? "Unknown parent"
+                            : "No parent"}
+                        </span>
+                      </div>
                     </td>
                     <td className="px-5 py-4">
                       {cat.is_active ? "Active" : "Inactive"}

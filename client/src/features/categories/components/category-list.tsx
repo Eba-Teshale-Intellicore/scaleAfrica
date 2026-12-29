@@ -12,7 +12,7 @@ import { useDeactivateCategory } from "../hooks/use-deactivate-category";
 import CategoryTable from "./category-table";
 import CategoryForm from "./category-form";
 
-import type { Category } from "../types/category.types";
+import type { Category } from "../types";
 
 export default function CategoryList() {
   // 1. Fetch categories
@@ -38,8 +38,8 @@ export default function CategoryList() {
 
   const [search, setSearch] = useState("");
 
-  // 4. Categories data
-  const categories = data ?? [];
+  // 4. Extract categories
+  const categories = data?.results ?? [];
 
   // 5. Search filtering
   const filteredCategories = categories.filter((category) =>
@@ -79,7 +79,6 @@ export default function CategoryList() {
   return (
     <div className="space-y-6">
 
-      {/* Header */}
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold">
@@ -90,7 +89,6 @@ export default function CategoryList() {
             Manage Scale Africa categories.
           </p>
         </div>
-
         <Button
           onClick={() => {
             setSelectedCategory(null);
@@ -108,7 +106,6 @@ export default function CategoryList() {
         </p>
       )}
 
-      {/* Category Form */}
       {showForm && (
         <CategoryForm
           category={selectedCategory}

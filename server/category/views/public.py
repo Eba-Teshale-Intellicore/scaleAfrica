@@ -1,24 +1,47 @@
-from django.shortcuts import get_object_or_404
-
-from rest_framework.views import APIView
-from rest_framework.response import Response
+from rest_framework import generics
 from rest_framework.permissions import AllowAny
+from rest_framework.filters import (SearchFilter,OrderingFilter,)
+
+from django_filters.rest_framework import DjangoFilterBackend
 
 from ..models.category import Category
 from ..serializers.public import CategoryPublicSerializer
+from ..filters.categories import CategoryFilter
 
-class CategoryPublicListAPIView(APIView):
+
+class CategoryPublicListAPIView(generics.ListAPIView):
+
     permission_classes = [AllowAny]
+    serializer_class = CategoryPublicSerializer
+    queryset = Category.objects.filter(is_active=True).select_related("parent")
+    filter_backends = [
+        DjangoFilterBackend,
+        SearchFilter,
+        OrderingFilter,
+    ]
+    filterset_class = CategoryFilter
+    search_fields = [
+        "name",
+        "slug",
+        "parent__name",
+    ]
+    ordering_fields = [
+        "name",
+        "slug",
+        "display_order",
+        "created_at",
+        "updated_at",
+    ]
+    ordering = [
+        "display_order",
+        "name",
+    ]
 
-    def get(self, request):
-        categories = (Category.objects.filter(is_active=True).select_related("parent"))
-        serializer = CategoryPublicSerializer(categories, many=True)
-        return Response(serializer.data)
 
-class CategoryPublicDetailAPIView(APIView):
+class CategoryPublicDetailAPIView(generics.RetrieveAPIView):
+
     permission_classes = [AllowAny]
-
-    def get(self, request, pk):
-        category = get_object_or_404(Category.objects.select_related("parent"), pk=pk, is_active=True)
-        serializer = CategoryPublicSerializer(category)
-        return Response(serializer.data)
+    serializer_class = CategoryPublicSerializer
+    queryset = Category.objects.filter(
+        is_active=True
+    ).select_related("parent")

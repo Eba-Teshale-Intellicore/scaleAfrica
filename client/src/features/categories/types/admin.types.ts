@@ -1,4 +1,5 @@
-export type CategoryLevel = "primary" | "secondary";
+import type { CategoryLevel } from "./common.types";
+
 export interface Category {
   id: string;
   name: string;
@@ -33,8 +34,16 @@ export interface CategoryUpdateInput {
 }
 
 export interface CategoryFilters {
-  search?: string;
+  name?: string;
   parent?: string;
   is_active?: boolean;
   is_feature?: boolean;
+  display_order_min?: number;
+  display_order_max?: number;
+  created_after?: string;
+  created_before?: string;
+  updated_after?: string;
+  updated_before?: string;
+  search?: string;
+  ordering?: string;
 }

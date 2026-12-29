@@ -16,6 +16,10 @@ from ..serializers.admin import CategorySerializer
 from ..services.category_service import CategoryService
 from ..permissions import AdminAPIUUIDPermission
 
+from rest_framework.filters import (SearchFilter, OrderingFilter, )
+from django_filters.rest_framework import (DjangoFilterBackend,)
+from ..filters.categories import CategoryFilter
+
 import logging
 
 logger = logging.getLogger(__name__)
@@ -26,6 +30,30 @@ class CategoryViewSet(viewsets.ModelViewSet):
     parser_classes = [ MultiPartParser,FormParser,JSONParser,]
     # permission_classes = [ IsAdminUser,AdminAPIUUIDPermission,]
     permission_classes = [AllowAny]
+
+    filter_backends = [
+        DjangoFilterBackend,
+        SearchFilter,
+        OrderingFilter,
+    ]
+
+    filterset_class = CategoryFilter
+    search_fields = [
+        "name",
+        "slug",
+        "parent__name",
+    ]
+    ordering_fields = [
+        "name",
+        "slug",
+        "display_order",
+        "created_at",
+        "updated_at",
+    ]
+    ordering = [
+        "display_order",
+        "name",
+    ]
 
     def get_queryset(self):
         return (

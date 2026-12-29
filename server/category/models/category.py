@@ -12,6 +12,7 @@ class Category(models.Model):
     class Level(models.TextChoices):
         PRIMARY = "primary", "Primary"
         SECONDARY = "secondary", "Secondary"
+
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,

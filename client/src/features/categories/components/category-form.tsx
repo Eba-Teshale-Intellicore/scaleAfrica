@@ -10,7 +10,7 @@ import {
   categoryUpdateSchema,
 } from "../schemas/category.schema";
 
-import type { Category, CategoryLevel,} from "../types/category.types";
+import type { Category, CategoryLevel } from "../types";
 
 import { useCreateCategory } from "../hooks/use-create-category";
 import { useUpdateCategory } from "../hooks/use-update-category";

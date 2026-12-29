@@ -19,7 +19,6 @@ class CategoryPublicSerializer(serializers.ModelSerializer):
             "is_feature",
             "display_order",
         ]
-
         read_only_fields = fields
 
     def get_image(self, obj):
