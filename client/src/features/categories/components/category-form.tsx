@@ -127,7 +127,6 @@ export default function CategoryForm({
     category?.display_order,
   ])
 
-// Image Preview Management
   useEffect(() => {
     if (!imageFile) {
       setPreviewUrl(null);
@@ -193,9 +192,7 @@ export default function CategoryForm({
     setRemoveImage(false);
   }
 
-
   // Form Validations
-
   function validateForm() {
     if (categoryLevel === "primary" && parent) {
       return {
@@ -299,8 +296,6 @@ export default function CategoryForm({
         className="relative max-h-[90vh] w-full max-w-lg m-10 overflow-y-auto rounded-2xl border bg-surface/90 py-10 px-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-
         <div className="mb-6 flex items-start justify-between">
           <div>
             <h2 className="text-xl font-semibold text-surface-foreground">
@@ -324,8 +319,6 @@ export default function CategoryForm({
             <X size={20} />
           </button>
         </div>
-
-        {/* Form */}
 
         <form onSubmit={handleSubmit} className="space-y-5">
 
@@ -408,17 +401,12 @@ export default function CategoryForm({
               </select>
             </div>
           )}
-
-
           <div className="space-y-3">
             <label className="block text-sm font-medium">
               Category Image
             </label>
 
             <div className="flex items-start gap-4">
-
-              {/* Image Preview */}
-
               <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border bg-muted">
 
                 {previewUrl ? (
@@ -439,11 +427,8 @@ export default function CategoryForm({
                     <span className="text-xs">No image</span>
                   </div>
                 )}
-
               </div>
-
               <div className="flex flex-col gap-2">
-
                 <label
                   htmlFor="category-image"
                   className="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
@@ -451,7 +436,6 @@ export default function CategoryForm({
                   <Upload size={16} />
                   {imageFile ? "Change Image" : "Upload Image"}
                 </label>
-
                 <input
                   ref={fileInputRef}
                   id="category-image"
@@ -460,7 +444,6 @@ export default function CategoryForm({
                   className="hidden"
                   onChange={handleImageChange}
                 />
-
                 {imageFile && (
                   <>
                     <p className="max-w-48 truncate text-xs text-muted-foreground">
@@ -477,7 +460,6 @@ export default function CategoryForm({
                     </button>
                   </>
                 )}
-
                 {category?.image_url && !imageFile && !removeImage && (
                   <button
                     type="button"
@@ -488,7 +470,6 @@ export default function CategoryForm({
                     Remove existing image
                   </button>
                 )}
-
                 {removeImage && (
                   <button
                     type="button"
@@ -501,8 +482,6 @@ export default function CategoryForm({
               </div>
             </div>
           </div>
-
-
           <div>
             <label
               htmlFor="display-order"
@@ -510,7 +489,6 @@ export default function CategoryForm({
             >
               Display Order
             </label>
-
             <input
               type="number"
               min="0"
@@ -519,8 +497,6 @@ export default function CategoryForm({
               className="w-full rounded-lg border bg-background p-3"
             />
           </div>
-
-
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -529,8 +505,6 @@ export default function CategoryForm({
             />
             Featured Category
           </label>
-
-
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -550,7 +524,6 @@ export default function CategoryForm({
             </p>
           )}
 
-
           <div className="flex justify-end gap-3 border-t pt-5">
             <button
               type="button"
@@ -560,7 +533,6 @@ export default function CategoryForm({
             >
               Cancel
             </button>
-
             <button
               type="submit"
               disabled={isPending}
@@ -569,7 +541,6 @@ export default function CategoryForm({
               {isPending && (
                 <Loader2 size={16} className="animate-spin" />
               )}
-
               {isPending
                 ? "Saving..."
                 : isEditing

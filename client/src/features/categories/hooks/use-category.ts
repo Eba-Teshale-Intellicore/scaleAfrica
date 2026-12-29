@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { categoryService } from "../services/category.service";
 import { queryKeys } from "@/lib/query/query-keys";
-
 import { catPublicService } from "../services/public.service";
 
 export function useCategory(id: string) {
