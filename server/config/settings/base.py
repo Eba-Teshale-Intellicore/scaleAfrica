@@ -105,11 +105,11 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ],
-
-    "DEFAULT_PAGINATION_CLASS": "category.pagination.pagination.CategoryPagination",
+    "DEFAULT_PAGINATION_CLASS": (
+        "category.pagination.pagination.CategoryPagination"
+    ),
     "PAGE_SIZE": 10,
 }
-
 ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [
