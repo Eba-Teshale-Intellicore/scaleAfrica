@@ -150,7 +150,6 @@ class CategoryService:
                 CategoryService.delete_category_image(
                     new_public_id
                 )
-
             raise
         # Delete previous image only after DB commit.
         if old_public_id and (

@@ -42,6 +42,4 @@ class CategoryPublicDetailAPIView(generics.RetrieveAPIView):
 
     permission_classes = [AllowAny]
     serializer_class = CategoryPublicSerializer
-    queryset = Category.objects.filter(
-        is_active=True
-    ).select_related("parent")
+    queryset = Category.objects.filter(is_active=True).select_related("parent")

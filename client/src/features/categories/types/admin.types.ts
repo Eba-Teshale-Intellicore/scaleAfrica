@@ -36,14 +36,8 @@ export interface CategoryUpdateInput {
 export interface CategoryFilters {
   name?: string;
   parent?: string;
-  is_active?: boolean;
   is_feature?: boolean;
-  display_order_min?: number;
-  display_order_max?: number;
-  created_after?: string;
-  created_before?: string;
-  updated_after?: string;
-  updated_before?: string;
+  level?: CategoryLevel;
   search?: string;
   ordering?: string;
 }
