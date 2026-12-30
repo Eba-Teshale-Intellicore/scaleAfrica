@@ -87,13 +87,13 @@ export default function CategoryTable({
             <tbody className="divide-y divide-border">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center">
+                  <td colSpan={7} className="px-5 py-12 text-center">
                     <Loading text="Loading categories..."/>
                   </td>
                 </tr>
               ) : error ? (
                 <tr>
-                    <td colSpan={6} className="px-5 py-12 text-center">
+                    <td colSpan={7} className="px-5 py-12 text-center">
                       <ErrorState
                         title="Categories data is currently unavailable!"
                       />
@@ -101,7 +101,7 @@ export default function CategoryTable({
                 </tr>
               ) : category.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center">
+                  <td colSpan={7} className="px-5 py-12 text-center">
                     <EmptyState
                       title="No Categories found."
                       message="Be the first to discover what is coming next."
@@ -147,9 +147,7 @@ export default function CategoryTable({
                         </span>
 
                         <span className="text-xs text-muted-foreground">
-                          {cat.parent
-                            ? category.find((item) => item.id === cat.parent)?.name ?? "Unknown parent"
-                            : "No parent"}
+                          {cat.parent_name ?? "No parent"}
                         </span>
                       </div>
                     </td>

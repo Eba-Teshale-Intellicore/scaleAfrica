@@ -76,9 +76,10 @@ export default function CategorySection() {
           </div>
         )}
         {!isLoading && categoryTree.length === 0 && (
-          <p className="text-muted-foreground">
-            <EmptyState title="No Categories found." message="No categories are currently available."/>
-          </p>
+          <EmptyState
+            title="No Categories found."
+            message="No categories are currently available."
+          />
         )}
         {!isLoading &&
           categoryTree.map((category, index) => (

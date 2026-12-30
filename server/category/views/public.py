@@ -1,6 +1,7 @@
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.filters import (SearchFilter,OrderingFilter,)
+from django.db.models import Q
 
 from django_filters.rest_framework import DjangoFilterBackend
 
@@ -13,7 +14,17 @@ class CategoryPublicListAPIView(generics.ListAPIView):
 
     permission_classes = [AllowAny]
     serializer_class = CategoryPublicSerializer
-    queryset = Category.objects.filter(is_active=True).select_related("parent")
+    # queryset = Category.objects.filter(is_active=True).select_related("parent")
+    queryset = (
+        Category.objects
+        .filter(is_active=True)
+        .filter(
+            Q(parent__isnull=True) |
+            Q(parent__is_active=True)
+        )
+        .select_related("parent")
+        .order_by("display_order", "name")
+    )
     filter_backends = [
         DjangoFilterBackend,
         SearchFilter,

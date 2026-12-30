@@ -1,7 +1,7 @@
+
 "use client";
 
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 
@@ -14,8 +14,31 @@ import CategoryForm from "./category-form";
 
 import type { Category } from "../types";
 
+const PAGE_SIZE = 10;
+
 export default function CategoryList() {
-  // 1. Fetch categories
+  // Local state
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  const [selectedCategory, setSelectedCategory] =
+    useState<Category | null>(null);
+
+  const [showForm, setShowForm] = useState(false);
+  const [actionError, setActionError] = useState("");
+
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Fetch categories
   const {
     data,
     isLoading,
@@ -23,30 +46,43 @@ export default function CategoryList() {
     error,
     isFetching,
     refetch,
-  } = useCategories();
+  } = useCategories({
+    page,
+    page_size: PAGE_SIZE,
+    search: debouncedSearch || undefined,
+  });
 
-  // 2. Mutations
+  const { data: primaryData } = useCategories({
+    level: "primary",
+    page: 1,
+    page_size: 100,
+  });
+
+  const primaryCategories = primaryData?.results ?? [];
+
+  // Mutations
   const activateMutation = useActivateCategory();
   const deactivateMutation = useDeactivateCategory();
 
-  // 3. Local state
-  const [selectedCategory, setSelectedCategory] =
-    useState<Category | null>(null);
-
-  const [showForm, setShowForm] = useState(false);
-  const [actionError, setActionError] = useState("");
-
-  const [search, setSearch] = useState("");
-
-  // 4. Extract categories
   const categories = data?.results ?? [];
 
-  // 5. Search filtering
-  const filteredCategories = categories.filter((category) =>
-    category.name.toLowerCase().includes(search.toLowerCase())
+  const totalPages = Math.max(
+    1,
+    Math.ceil((data?.count ?? 0) / PAGE_SIZE)
   );
 
-  // 6. Activate category
+  // Handle an emptied last page after a mutation
+  useEffect(() => {
+    if (
+      !isFetching &&
+      data &&
+      categories.length === 0 &&
+      page > 1
+    ) {
+      setPage((current) => current - 1);
+    }
+  }, [data, categories.length, isFetching, page]);
+
   async function handleActivate(id: string) {
     setActionError("");
 
@@ -61,7 +97,6 @@ export default function CategoryList() {
     }
   }
 
-  // 7. Deactivate category
   async function handleDeactivate(id: string) {
     setActionError("");
 
@@ -89,6 +124,7 @@ export default function CategoryList() {
             Manage Scale Africa categories.
           </p>
         </div>
+
         <Button
           onClick={() => {
             setSelectedCategory(null);
@@ -101,7 +137,7 @@ export default function CategoryList() {
       </section>
 
       {actionError && (
-        <p className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {actionError}
         </p>
       )}
@@ -109,10 +145,11 @@ export default function CategoryList() {
       {showForm && (
         <CategoryForm
           category={selectedCategory}
-          categories={categories}
+          categories={primaryCategories}
           onSuccess={() => {
             setShowForm(false);
             setSelectedCategory(null);
+            setPage(1);
           }}
           onCancel={() => {
             setShowForm(false);
@@ -121,11 +158,10 @@ export default function CategoryList() {
         />
       )}
 
-      {/* Category Table */}
       <section className="overflow-hidden rounded-xl border border-border bg-surface/40">
 
         <CategoryTable
-          category={filteredCategories}
+          category={categories}
           isLoading={isLoading}
           error={
             isError
@@ -137,15 +173,12 @@ export default function CategoryList() {
           isRefreshing={isFetching && !isLoading}
           onRefresh={() => refetch()}
           onSearch={setSearch}
-
           onEdit={(category) => {
             setSelectedCategory(category);
             setShowForm(true);
           }}
-
           onActivate={handleActivate}
           onDeactivate={handleDeactivate}
-
           activatingCategoryId={
             activateMutation.isPending
               ? activateMutation.variables ?? null
@@ -157,6 +190,33 @@ export default function CategoryList() {
               : null
           }
         />
+
+        {/* Pagination */}
+        <div className="flex items-center justify-between border-t border-border p-4">
+
+          <p className="text-sm text-muted-foreground">
+            Page {page} of {totalPages}
+          </p>
+
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              disabled={!data?.previous || isFetching}
+              onClick={() => setPage((current) => current - 1)}
+            >
+              Previous
+            </Button>
+
+            <Button
+              variant="outline"
+              disabled={!data?.next || isFetching}
+              onClick={() => setPage((current) => current + 1)}
+            >
+              Next
+            </Button>
+          </div>
+
+        </div>
       </section>
     </div>
   );

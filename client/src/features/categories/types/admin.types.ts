@@ -6,6 +6,8 @@ export interface Category {
   slug: string;
   level: CategoryLevel;
   parent: string | null;
+  parent_name: string | null;
+  has_subcategories: boolean;
   image_url: string | null;
   is_feature: boolean;
   is_active: boolean;
@@ -40,4 +42,7 @@ export interface CategoryFilters {
   level?: CategoryLevel;
   search?: string;
   ordering?: string;
+
+  page?: number;
+  page_size?: number;
 }

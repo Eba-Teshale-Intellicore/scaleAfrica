@@ -31,7 +31,7 @@ export default function SubCategoriesCard({category,}: SubCategoriesCardProps) {
               {sub.description}
             </p>*/}
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Explore AI tools that generate text, images, audio, and video.
+              Explore products and tools in this category.
             </p>
           </Link>
         ))}

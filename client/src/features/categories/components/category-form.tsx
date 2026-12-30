@@ -10,7 +10,7 @@ import {
   categoryUpdateSchema,
 } from "../schemas/category.schema";
 
-import type { Category, CategoryLevel } from "../types";
+import type { Category, CategoryLevel, CategoryCreateInput } from "../types";
 
 import { useCreateCategory } from "../hooks/use-create-category";
 import { useUpdateCategory } from "../hooks/use-update-category";
@@ -95,10 +95,8 @@ export default function CategoryForm({
     () => categories.filter((item) => item.parent === null),
     [categories]
   );
-  const hasSubcategories = useMemo(
-    () => category ? categories.some( (item) => item.parent === category.id): false,
-    [categories, category?.id]
-  );
+  const hasSubcategories =
+    category?.has_subcategories ?? false;
 
   const [formError, setFormError] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);

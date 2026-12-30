@@ -1,3 +1,4 @@
+
 from rest_framework import serializers
 
 from ..models.category import Category
@@ -6,6 +7,15 @@ from ..models.category import Category
 class CategorySerializer(serializers.ModelSerializer):
 
     level = serializers.ReadOnlyField()
+    has_subcategories = serializers.BooleanField(
+        read_only=True
+    )
+    parent_name = serializers.CharField(
+        source="parent.name",
+        read_only=True,
+        allow_null=True
+    )
+
     image_file = serializers.ImageField(
         write_only=True,
         required=False,
@@ -17,6 +27,7 @@ class CategorySerializer(serializers.ModelSerializer):
         required=False,
         default=False
     )
+
     class Meta:
         model = Category
 
@@ -26,6 +37,8 @@ class CategorySerializer(serializers.ModelSerializer):
             "slug",
             "level",
             "parent",
+            "parent_name",
+            "has_subcategories",
             "image_file",
             "remove_image",
             "image_url",
@@ -40,6 +53,8 @@ class CategorySerializer(serializers.ModelSerializer):
             "id",
             "slug",
             "level",
+            "parent_name",
+            "has_subcategories",
             "created_at",
             "updated_at",
         ]

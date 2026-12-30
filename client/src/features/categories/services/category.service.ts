@@ -48,13 +48,13 @@ function createCategoryFormData(
 export const categoryService = {
 
   // GET ALL CATEGORIES
-  async getCategories(filters?: CategoryFilters): Promise<PaginatedResponse<Category>> {
-    const res = await api.get<PaginatedResponse<Category>>(
+  async getCategories(filters?: CategoryFilters) {
+    const response = await api.get<PaginatedResponse<Category>>(
       "/admin/categories/",
-      { params: filters }
+      { params: filters,}
     );
 
-    return res.data;
+    return response.data;
   },
 
   // GET SINGLE CATEGORY

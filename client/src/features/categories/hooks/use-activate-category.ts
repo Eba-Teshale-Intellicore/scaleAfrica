@@ -1,4 +1,4 @@
-import { useMutation,useQueryClient,} from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { categoryService } from "../services/category.service";
 import { queryKeys } from "@/lib/query/query-keys";
@@ -18,6 +18,14 @@ export function useActivateCategory() {
 
       queryClient.invalidateQueries({
         queryKey: queryKeys.categories.all,
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.categories.publicLists(),
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.categories.publicDetail(category.id),
       });
     },
   });
