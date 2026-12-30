@@ -107,7 +107,6 @@ REST_FRAMEWORK = {
     ],
 
     "DEFAULT_PAGINATION_CLASS": "category.pagination.pagination.CategoryPagination",
-
     "PAGE_SIZE": 10,
 }
 
