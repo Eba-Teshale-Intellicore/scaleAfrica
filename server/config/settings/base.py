@@ -110,10 +110,6 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 10,
 }
 
-REST_FRAMEWORK = {
-
-}
-
 ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [
